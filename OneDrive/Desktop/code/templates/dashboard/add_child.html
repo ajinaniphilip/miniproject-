@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div
+    style="max-width: 500px; margin: 3rem auto; padding: 2rem; background: #fff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; color: var(--primary-color); margin-bottom: 1.5rem;">Add Child Profile</h2>
+    <form action="{{ url_for('add_child') }}" method="POST">
+        <div style="margin-bottom: 1rem;">
+            <label for="name" style="display: block; margin-bottom: 0.5rem;">Child's Name</label>
+            <input type="text" id="name" name="name" required
+                style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 1rem;">
+            <label for="age" style="display: block; margin-bottom: 0.5rem;">Age (Years)</label>
+            <input type="number" id="age" name="age" min="1" max="10" required
+                style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 1.5rem;">
+            <label for="gender" style="display: block; margin-bottom: 0.5rem;">Gender (Optional)</label>
+            <select id="gender" name="gender"
+                style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; background: white;">
+                <option value="">Select...</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <button type="submit"
+            style="width: 100%; padding: 1rem; background-color: var(--primary-color); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Save
+            Profile</button>
+        <a href="{{ url_for('dashboard') }}"
+            style="display: block; text-align: center; margin-top: 1rem; color: #78909C; text-decoration: none;">Cancel</a>
+    </form>
+</div>
+{% endblock %}

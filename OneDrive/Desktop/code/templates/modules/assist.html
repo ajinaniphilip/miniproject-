@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto;">
+    <h1 style="text-align: center; color: #8E24AA;">Assistive Communication Tools</h1>
+    <p style="text-align: center; color: #78909C; margin-bottom: 2rem;">
+        Tap on a card to hear the word. Helping children express needs and emotions.
+    </p>
+
+    <!-- Categories -->
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <button onclick="filterCards('all')" class="category-btn active">All</button>
+        <button onclick="filterCards('needs')" class="category-btn">Needs</button>
+        <button onclick="filterCards('emotions')" class="category-btn">Emotions</button>
+        <button onclick="filterCards('objects')" class="category-btn">Objects</button>
+    </div>
+
+    <div class="cards-grid"
+        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1.5rem;">
+        <!-- Needs -->
+        <div class="card" data-category="needs" onclick="speak('I am hungry')">
+            <div class="emoji">🍎</div>
+            <div class="label">Hungry</div>
+        </div>
+        <div class="card" data-category="needs" onclick="speak('I feel thirsty')">
+            <div class="emoji">💧</div>
+            <div class="label">Thirsty</div>
+        </div>
+        <div class="card" data-category="needs" onclick="speak('I need to use the toilet')">
+            <div class="emoji">🚽</div>
+            <div class="label">Toilet</div>
+        </div>
+        <div class="card" data-category="needs" onclick="speak('I want to sleep')">
+            <div class="emoji">😴</div>
+            <div class="label">Sleep</div>
+        </div>
+
+        <!-- Emotions -->
+        <div class="card" data-category="emotions" onclick="speak('I am happy')">
+            <div class="emoji">😊</div>
+            <div class="label">Happy</div>
+        </div>
+        <div class="card" data-category="emotions" onclick="speak('I am sad')">
+            <div class="emoji">😢</div>
+            <div class="label">Sad</div>
+        </div>
+        <div class="card" data-category="emotions" onclick="speak('I am angry')">
+            <div class="emoji">😠</div>
+            <div class="label">Angry</div>
+        </div>
+
+        <!-- Objects/Actions -->
+        <div class="card" data-category="objects" onclick="speak('I simply want to play')">
+            <div class="emoji">🧸</div>
+            <div class="label">Play</div>
+        </div>
+        <div class="card" data-category="objects" onclick="speak('Read a book')">
+            <div class="emoji">📖</div>
+            <div class="label">Read</div>
+        </div>
+        <div class="card" data-category="objects" onclick="speak('Go outside')">
+            <div class="emoji">🌳</div>
+            <div class="label">Outside</div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .category-btn {
+        background: #F3E5F5;
+        border: none;
+        padding: 0.8rem 1.5rem;
+        border-radius: 20px;
+        margin: 0.5rem;
+        cursor: pointer;
+        font-weight: 600;
+        color: #8E24AA;
+        transition: background 0.3s;
+    }
+
+    .category-btn.active,
+    .category-btn:hover {
+        background: #8E24AA;
+        color: white;
+    }
+
+    .card {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        border-bottom: 5px solid #E1BEE7;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 12px rgba(0, 0, 0, 0.1);
+        background: #FAFAFA;
+    }
+
+    .card:active {
+        transform: scale(0.95);
+    }
+
+    .emoji {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+    }
+
+    .label {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #4A148C;
+    }
+</style>
+
+<script>
+    function speak(text) {
+        const msg = new SpeechSynthesisUtterance();
+        msg.text = text;
+        msg.rate = 0.9; // Little slower for toddlers
+        window.speechSynthesis.speak(msg);
+    }
+
+    function filterCards(category) {
+        // Simple filter logic
+        document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            if (category === 'all' || card.dataset.category === category) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="padding: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1 style="color: var(--primary-color);">Your Dashboard</h1>
+        <a href="{{ url_for('add_child') }}" class="btn-primary"
+            style="text-decoration: none; padding: 0.8rem 1.5rem; background-color: var(--primary-color); color: white; border-radius: 8px; font-weight: bold;">+
+            Add Child Profile</a>
+    </div>
+
+    {% if children %}
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+        {% for child in children %}
+        <div
+            style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center;">
+            <div
+                style="width: 80px; height: 80px; background-color: #E0F7FA; border-radius: 50%; margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--primary-color);">
+                {{ child.name[0] | upper }}
+            </div>
+            <h3 style="margin-bottom: 0.5rem; color: var(--text-color);">{{ child.name }}</h3>
+            <p style="color: #78909C; margin-bottom: 1.5rem;">{{ child.age }} years old</p>
+
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <a href="{{ url_for('screening', child_id=child.id) }}"
+                    style="text-decoration: none; padding: 0.6rem; background-color: #E0F2F1; color: var(--primary-color); border-radius: 6px;">🧠
+                    Screening</a>
+                <a href="{{ url_for('emotion', child_id=child.id) }}"
+                    style="text-decoration: none; padding: 0.6rem; background-color: #FFF3E0; color: #E65100; border-radius: 6px;">😊
+                    Emotions</a>
+                <a href="{{ url_for('assist', child_id=child.id) }}"
+                    style="text-decoration: none; padding: 0.6rem; background-color: #F3E5F5; color: #8E24AA; border-radius: 6px;">🗨️
+                    Assistive Tools</a>
+                <a href="{{ url_for('history', child_id=child.id) }}"
+                    style="text-decoration: none; padding: 0.6rem; border: 1px solid #CFD8DC; color: #546E7A; border-radius: 6px; margin-top: 0.5rem;">📊
+                    View History</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 4rem; color: #90A4AE; background: white; border-radius: 12px;">
+        <h3>No profiles yet.</h3>
+        <p>Add a child profile to get started with screening and tools.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; height: 80vh; display: flex; flex-direction: column;">
+    <h1 style="text-align: center; color: var(--primary-color);">AI Doctor Assistant</h1>
+    <p style="text-align: center; color: #78909C; margin-bottom: 1rem;">
+        Ask questions about sleep, diet, behavior, or routines.
+    </p>
+
+    <div id="chat-window"
+        style="flex: 1; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); padding: 1.5rem; overflow-y: auto; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 1rem;">
+
+        <!-- Welcome Message -->
+        <div class="message bot" style="align-self: flex-start; max-width: 80%;">
+            <div style="background-color: #E0F2F1; padding: 1rem; border-radius: 12px 12px 12px 0; color: #333;">
+                <strong>AI Doctor:</strong><br>
+                Hello! I can help answer questions about your child's daily routines, behavior, or sleep. What would you
+                like to know?
+            </div>
+        </div>
+
+    </div>
+
+    <div style="display: flex; gap: 1rem;">
+        <input type="text" id="user-input" placeholder="Type your question here..."
+            style="flex: 1; padding: 1rem; border: 1px solid #CFD8DC; border-radius: 8px; font-family: inherit;"
+            onkeypress="handleKeyPress(event)">
+        <button onclick="sendMessage()"
+            style="padding: 0 2rem; background-color: var(--primary-color); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+            Send
+        </button>
+    </div>
+</div>
+
+<script>
+    const chatWindow = document.getElementById('chat-window');
+    const userInput = document.getElementById('user-input');
+
+    function handleKeyPress(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    }
+
+    async function sendMessage() {
+        const text = userInput.value.trim();
+        if (!text) return;
+
+        // Add User Message
+        appendMessage('You', text, 'user');
+        userInput.value = '';
+
+        // Show Loading
+        const loadingId = appendMessage('AI Doctor', 'Thinking...', 'bot');
+
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text })
+            });
+
+            const data = await response.json();
+
+            // Remove Loading and Add Response
+            document.getElementById(loadingId).remove();
+            appendMessage('AI Doctor', data.response, 'bot');
+
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById(loadingId).remove();
+            appendMessage('AI Doctor', 'Sorry, I encountered an error. Please try again.', 'bot');
+        }
+    }
+
+    function appendMessage(sender, text, type) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `message ${type}`;
+        msgDiv.style.alignSelf = type === 'user' ? 'flex-end' : 'flex-start';
+        msgDiv.style.maxWidth = '80%';
+        msgDiv.id = 'msg-' + Date.now();
+
+        const bubbleColor = type === 'user' ? '#BBDEFB' : '#E0F2F1';
+        const borderRadius = type === 'user' ? '12px 12px 0 12px' : '12px 12px 12px 0';
+
+        msgDiv.innerHTML = `
+            <div style="background-color: ${bubbleColor}; padding: 1rem; border-radius: ${borderRadius}; color: #333;">
+                <strong>${sender}:</strong><br>
+                ${text}
+            </div>
+        `;
+
+        chatWindow.appendChild(msgDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        return msgDiv.id;
+    }
+</script>
+{% endblock %}

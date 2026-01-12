@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 1000px; margin: 0 auto; padding-bottom: 4rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1 style="color: #455A64;">Progress History: {{ child.name }}</h1>
+        <a href="{{ url_for('dashboard') }}" class="btn-secondary"
+            style="text-decoration: none; padding: 0.6rem 1.2rem; background-color: #CFD8DC; color: #455A64; border-radius: 8px;">Back
+            to Dashboard</a>
+    </div>
+
+    <!-- Charts Section -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+        <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+            <h3 style="text-align: center; color: #546E7A; margin-bottom: 1rem;">Screening Confidence Trend</h3>
+            <canvas id="screeningChart"></canvas>
+        </div>
+        <div style="background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+            <h3 style="text-align: center; color: #546E7A; margin-bottom: 1rem;">Emotion Frequency</h3>
+            <canvas id="emotionChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Logs -->
+    <h2 style="color: #455A64; margin-bottom: 1rem;">Recent Screenings</h2>
+    {% if screening_history %}
+    <div style="background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead style="background: #ECEFF1; color: #455A64;">
+                <tr>
+                    <th style="padding: 1rem; text-align: left;">Date</th>
+                    <th style="padding: 1rem; text-align: left;">Result</th>
+                    <th style="padding: 1rem; text-align: left;">Confidence</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in screening_history %}
+                {% set status_class = 'high' if result.likelihood_score > 0.5 else 'low' %}
+                <tr style="border-bottom: 1px solid #ECEFF1;">
+                    <td style="padding: 1rem;">{{ result.date.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td style="padding: 1rem;">
+                        <span class="status-{{ status_class }}"
+                            style="padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.9rem;">
+                            {{ result.label }}
+                        </span>
+                    </td>
+                    <td style="padding: 1rem;">{{ (result.likelihood_score * 100) | round(1) }}%</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>No screening history available.</p>
+    {% endif %}
+
+</div>
+
+<!-- Data injection via JSON blocks to avoid Linter errors -->
+<script type="application/json" id="data-screening-dates">{{ screening_dates | tojson }}</script>
+<script type="application/json" id="data-screening-scores">{{ screening_scores | tojson }}</script>
+<script type="application/json" id="data-emotion-labels">{{ emotion_labels | tojson }}</script>
+<script type="application/json" id="data-emotion-counts">{{ emotion_counts | tojson }}</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Helper to load JSON
+    function loadData(id) {
+        return JSON.parse(document.getElementById(id).textContent);
+    }
+
+    // Screening Data
+    const screeningCtx = document.getElementById('screeningChart').getContext('2d');
+    const screeningData = {
+        labels: loadData('data-screening-dates'),
+        datasets: [{
+            label: 'ASD Likelihood Score',
+            data: loadData('data-screening-scores'),
+            borderColor: '#4DB6AC',
+            backgroundColor: 'rgba(77, 182, 172, 0.2)',
+            tension: 0.4,
+            fill: true
+        }]
+    };
+    new Chart(screeningCtx, { type: 'line', data: screeningData });
+
+    // Emotion Data
+    const emotionCtx = document.getElementById('emotionChart').getContext('2d');
+    const emotionData = {
+        labels: loadData('data-emotion-labels'),
+        datasets: [{
+            label: 'Frequency',
+            data: loadData('data-emotion-counts'),
+            backgroundColor: ['#FFCC80', '#90CAF9', '#EF9A9A', '#CE93D8', '#B0BEC5']
+        }]
+    };
+    new Chart(emotionCtx, { type: 'doughnut', data: emotionData });
+</script>
+{% endblock %}

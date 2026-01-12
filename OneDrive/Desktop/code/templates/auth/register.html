@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div
+    style="max-width: 400px; margin: 4rem auto; padding: 2rem; background: #fff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; color: var(--primary-color);">Create Account</h2>
+    <form action="{{ url_for('register') }}" method="POST">
+        <div style="margin-bottom: 1rem;">
+            <label for="username" style="display: block; margin-bottom: 0.5rem;">Username</label>
+            <input type="text" id="username" name="username" required
+                style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 1.5rem;">
+            <label for="password" style="display: block; margin-bottom: 0.5rem;">Password</label>
+            <input type="password" id="password" name="password" required
+                style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box;">
+        </div>
+        <button type="submit"
+            style="width: 100%; padding: 1rem; background-color: var(--primary-color); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: background 0.3s;">Register</button>
+    </form>
+    <p style="text-align: center; margin-top: 1rem;">
+        Already have an account? <a href="{{ url_for('login') }}" style="color: var(--primary-color);">Login</a>
+    </p>
+</div>
+{% endblock %}

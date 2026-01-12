@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <h1 style="text-align: center; color: var(--primary-color);">Autism Screening (Detect)</h1>
+    <p style="text-align: center; color: #78909C; margin-bottom: 2rem;">
+        Upload a clear front-facing photo of the child for analysis.
+    </p>
+
+    <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <form action="{{ url_for('screening', child_id=child.id) }}" method="POST" enctype="multipart/form-data">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <label for="file-upload" class="custom-file-upload"
+                    style="cursor: pointer; padding: 2rem; border: 2px dashed #B2DFDB; display: block; border-radius: 8px;">
+                    <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">📷 / 🎥</span>
+                    Click to Upload Image or Video
+                </label>
+                <input id="file-upload" name="file" type="file" style="display: none;" accept="image/*,video/*"
+                    onchange="previewMedia(this);">
+                <div id="preview-container" style="margin-top: 1rem; display: none;">
+                    <img id="img-preview" style="max-width: 200px; border-radius: 8px; display: none;">
+                    <video id="video-preview" controls
+                        style="max-width: 300px; border-radius: 8px; display: none;"></video>
+                </div>
+
+                <!-- Camera Controls -->
+                <div style="margin-top: 1.5rem; border-top: 1px solid #eee; padding-top: 1.5rem;">
+                    <button type="button" onclick="toggleCamera()" class="btn-secondary"
+                        style="background-color: #546E7A; color: white; padding: 0.8rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; margin-bottom: 1rem;">
+                        📷 Use Camera
+                    </button>
+
+                    <div id="camera-interface" style="display: none; margin-top: 1rem;">
+                        <video id="camera-stream" autoplay playsinline
+                            style="width: 100%; max-width: 400px; border-radius: 12px; background: black;"></video>
+                        <div style="margin-top: 1rem; display: flex; gap: 1rem; justify-content: center;">
+                            <button type="button" onclick="capturePhoto()"
+                                style="background-color: #e91e63; color: white; padding: 0.8rem 1.5rem; border: none; border-radius: 25px; cursor: pointer;">
+                                Take Photo
+                            </button>
+                            <button type="button" id="record-btn" onclick="toggleRecording()"
+                                style="background-color: #f44336; color: white; padding: 0.8rem 1.5rem; border: none; border-radius: 25px; cursor: pointer;">
+                                Record Video
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit"
+                style="width: 100%; padding: 1rem; background-color: var(--primary-color); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Analyze
+                Now</button>
+        </form>
+    </div>
+
+    {% if result %}
+    <div style="margin-top: 2rem; background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);"
+        class="border-{{ result.class }}">
+        <h2 style="margin-top: 0;">Analysis Result</h2>
+        <div style="font-size: 1.2rem; margin-bottom: 1rem;">
+            <strong>Detected Pattern:</strong>
+            <span class="status-{{ result.class }}"
+                style="padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.9rem;">{{ result.label }}</span>
+        </div>
+        <div style="margin-bottom: 1rem;">
+            <strong>Confidence:</strong> {{ (result.prediction * 100) | round(2) }}%
+            <div style="background: #ECEFF1; height: 10px; border-radius: 5px; margin-top: 0.5rem; overflow: hidden;">
+                <div class="bg-{{ result.class }}" style="{{ result.style }}"></div>
+            </div>
+        </div>
+        <p style="background: #FFF3E0; padding: 1rem; border-radius: 8px; font-size: 0.95rem; color: #E65100;">
+            <strong>Note:</strong> This is a preliminary AI screening. The model detected facial features often
+            associated with the predicted category. Please confirm with a clinical specialist.
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    let stream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    function previewMedia(input) {
+        var container = document.getElementById('preview-container');
+        var imgPreview = document.getElementById('img-preview');
+        var videoPreview = document.getElementById('video-preview');
+
+        container.style.display = 'none';
+        imgPreview.style.display = 'none';
+        videoPreview.style.display = 'none';
+        videoPreview.src = "";
+        imgPreview.src = "";
+
+        if (input.files && input.files[0]) {
+            var file = input.files[0];
+            var reader = new FileReader();
+
+            reader.onload = function (e) {
+                container.style.display = 'block';
+                if (file.type.startsWith('video/')) {
+                    videoPreview.src = e.target.result;
+                    videoPreview.style.display = 'block';
+                } else {
+                    imgPreview.src = e.target.result;
+                    imgPreview.style.display = 'block';
+                }
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Camera Logic
+    async function toggleCamera() {
+        const interface = document.getElementById('camera-interface');
+        const video = document.getElementById('camera-stream');
+
+        if (interface.style.display === 'none') {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                video.srcObject = stream;
+                interface.style.display = 'block';
+            } catch (err) {
+                alert("Error accessing camera: " + err.message);
+            }
+        } else {
+            // Stop camera
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+            }
+            interface.style.display = 'none';
+        }
+    }
+
+    function capturePhoto() {
+        const video = document.getElementById('camera-stream');
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+
+        canvas.toBlob(blob => {
+            const file = new File([blob], "camera_capture.jpg", { type: "image/jpeg" });
+            updateFileInput(file);
+            toggleCamera(); // Close camera
+        }, 'image/jpeg');
+    }
+
+    function toggleRecording() {
+        const btn = document.getElementById('record-btn');
+
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            mediaRecorder.stop();
+            btn.innerText = 'Record Video';
+            btn.style.backgroundColor = '#f44336';
+        } else {
+            recordedChunks = [];
+            mediaRecorder = new MediaRecorder(stream);
+
+            mediaRecorder.ondataavailable = event => {
+                if (event.data.size > 0) recordedChunks.push(event.data);
+            };
+
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                const file = new File([blob], "camera_record.webm", { type: 'video/webm' });
+                updateFileInput(file);
+                toggleCamera(); // Close camera
+            };
+
+            mediaRecorder.start();
+            btn.innerText = 'Stop Recording';
+            btn.style.backgroundColor = '#333';
+        }
+    }
+
+    function updateFileInput(file) {
+        // Create a DataTransfer to update the file input
+        const dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+
+        const fileInput = document.getElementById('file-upload');
+        fileInput.files = dataTransfer.files;
+
+        // Trigger preview
+        previewMedia(fileInput);
+    }
+</script>
+{% endblock %}

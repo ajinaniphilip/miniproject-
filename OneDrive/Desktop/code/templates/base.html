@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASD Assistive System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        :root {
+            --primary-color: #4DB6AC;
+            /* Soft Teal */
+            --secondary-color: #81D4FA;
+            /* Light Blue */
+            --bg-color: #F1F8E9;
+            /* Light Green Haze */
+            --text-color: #37474F;
+            --card-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        nav {
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 700;
+            margin-left: 1.5rem;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary-color);
+        }
+
+        .brand {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            background-color: var(--card-bg);
+            font-size: 0.9rem;
+            color: #78909C;
+        }
+
+        .disclaimer-banner {
+            background-color: #FFF3E0;
+            color: #E65100;
+            text-align: center;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #FFE0B2;
+        }
+
+        /* Status Indicators */
+        .status-high {
+            background-color: #FFEBEE !important;
+            color: #D32F2F !important;
+            border-color: #EF5350 !important;
+        }
+
+        .status-low {
+            background-color: #E8F5E9 !important;
+            color: #388E3C !important;
+            border-color: #66BB6A !important;
+        }
+
+        .border-high {
+            border-left: 6px solid #EF5350 !important;
+        }
+
+        .border-low {
+            border-left: 6px solid #66BB6A !important;
+        }
+
+        .bg-high {
+            background-color: #EF5350 !important;
+        }
+
+        .bg-low {
+            background-color: #66BB6A !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="disclaimer-banner">
+        ⚠️ This system provides AI-assisted screening support and does not replace professional medical diagnosis.
+    </div>
+
+    <nav>
+        <div class="brand">ASD Assist</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            {% if current_user.is_authenticated %}
+            <a href="/dashboard">Dashboard</a>
+            <a href="/chat">AI Doctor</a>
+            <a href="/logout">Logout</a>
+            {% else %}
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}"
+            style="padding: 1rem; border-radius: 8px; margin-bottom: 1rem; background: #fff; border-left: 4px solid var(--primary-color);">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        &copy; 2025 Autism Detection & Assistive System | Student Project
+    </footer>
+</body>
+
+</html>

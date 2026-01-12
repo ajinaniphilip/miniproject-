@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto;">
+    <h1 style="text-align: center; color: #E65100;">Emotion Recognition (Understand)</h1>
+    <p style="text-align: center; color: #78909C; margin-bottom: 2rem;">
+        Understand the child's emotional state through facial expression analysis.
+    </p>
+
+    <div style="background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <form action="{{ url_for('emotion', child_id=child.id) }}" method="POST" enctype="multipart/form-data">
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <label for="file-upload" class="custom-file-upload"
+                    style="cursor: pointer; padding: 2rem; border: 2px dashed #FFCC80; display: block; border-radius: 8px;">
+                    <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">😊</span>
+                    Click to Upload Image
+                </label>
+                <input id="file-upload" name="file" type="file" style="display: none;" accept="image/*"
+                    onchange="previewImage(this);">
+                <img id="preview" style="max-width: 200px; margin-top: 1rem; border-radius: 8px; display: none;">
+            </div>
+
+            <button type="submit"
+                style="width: 100%; padding: 1rem; background-color: #E65100; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Analyze
+                Emotion</button>
+        </form>
+    </div>
+
+    {% if result %}
+    <div
+        style="margin-top: 2rem; background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 6px solid #FF9800;">
+        <h2 style="margin-top: 0;">Emotion Analysis</h2>
+        <div style="text-align: center; font-size: 4rem; margin: 1rem 0;">
+            {% if result.emotion == 'Happy' %}😊
+            {% elif result.emotion == 'Sad' %}😢
+            {% elif result.emotion == 'Angry' %}😠
+            {% elif result.emotion == 'Surprised' %}😲
+            {% else %}😐{% endif %}
+        </div>
+        <div style="text-align: center; font-size: 1.5rem; margin-bottom: 1rem; color: #FB8C00;">
+            <strong>{{ result.emotion }}</strong>
+        </div>
+        <div style="text-align: center; color: #78909C;">
+            Confidence: {{ (result.confidence * 100) | round(1) }}%
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function previewImage(input) {
+        var preview = document.getElementById('preview');
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div
+    style="max-width: 400px; margin: 4rem auto; padding: 2rem; background: #fff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+    <h2 style="text-align: center; color: var(--primary-color);">Welcome Back</h2>
+    <form action="{{ url_for('login') }}" method="POST">
+        <div style="margin-bottom: 1rem;">
+            <label for="username" style="display: block; margin-bottom: 0.5rem;">Username</label>
+            <input type="text" id="username" name="username" required
+                style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 1.5rem;">
+            <label for="password" style="display: block; margin-bottom: 0.5rem;">Password</label>
+            <input type="password" id="password" name="password" required
+                style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box;">
+        </div>
+        <button type="submit"
+            style="width: 100%; padding: 1rem; background-color: var(--primary-color); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: background 0.3s;">Login</button>
+    </form>
+    <p style="text-align: center; margin-top: 1rem;">
+        New here? <a href="{{ url_for('register') }}" style="color: var(--primary-color);">Create an account</a>
+        <br><br>
+        <a href="{{ url_for('guest_login') }}" style="color: #78909C; text-decoration: none; font-size: 0.9rem;">Continue as Guest</a>
+    </p>
+</div>
+{% endblock %}
